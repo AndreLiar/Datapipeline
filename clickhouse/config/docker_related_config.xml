@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<clickhouse>
+    <!-- Allow connections from any host -->
+    <listen_host>::</listen_host>
+    
+    <!-- Enable HTTP interface -->
+    <http_port>8123</http_port>
+    
+    <!-- Enable native interface -->
+    <tcp_port>9000</tcp_port>
+    
+    <!-- Increase memory limits for analytics workloads -->
+    <max_memory_usage>10000000000</max_memory_usage>
+    
+    <!-- Enable query logging -->
+    <query_log>
+        <database>system</database>
+        <table>query_log</table>
+        <flush_interval_milliseconds>7500</flush_interval_milliseconds>
+    </query_log>
+    
+    <!-- Storage configuration for better performance -->
+    <storage_configuration>
+        <disks>
+            <default>
+                <path>/var/lib/clickhouse/</path>
+            </default>
+        </disks>
+    </storage_configuration>
+</clickhouse>

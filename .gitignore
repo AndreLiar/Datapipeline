@@ -1,0 +1,33 @@
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables (NEVER commit .env files!)
+.env
+.venv/
+
+# Generated outputs
+eda_output/
+clustering_output/
+backups/
+*.csv
+*.png
+*.html
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
+monitoring_log_*.json

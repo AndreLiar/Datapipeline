@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  # PostgreSQL - existing database
+  postgres:
+    image: postgres:15-alpine
+    container_name: data-pipeline-postgres
+    environment:
+      POSTGRES_DB: ${DATABASE_NAME:-northwind}
+      POSTGRES_USER: ${DATABASE_USER:-postgres}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sample_data:/docker-entrypoint-initdb.d
+    networks:
+      - data-pipeline-net
+
+  # ClickHouse - data warehouse
+  clickhouse:
+    image: clickhouse/clickhouse-server:23.8-alpine
+    container_name: data-pipeline-clickhouse
+    environment:
+      CLICKHOUSE_DB: ${CLICKHOUSE_DATABASE:-analytics}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-default}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-password}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    ports:
+      - "8123:8123"  # HTTP interface
+      - "9000:9000"  # Native interface
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - clickhouse_logs:/var/log/clickhouse-server
+      - ./clickhouse/config:/etc/clickhouse-server/config.d
+      - ./clickhouse/init:/docker-entrypoint-initdb.d
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    networks:
+      - data-pipeline-net
+
+  # Redis - for caching and session management
+  redis:
+    image: redis:7-alpine
+    container_name: data-pipeline-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - data-pipeline-net
+
+  # Adminer - Database management tool
+  adminer:
+    image: adminer:4.8.1
+    container_name: data-pipeline-adminer
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+      - clickhouse
+    networks:
+      - data-pipeline-net
+
+volumes:
+  postgres_data:
+  clickhouse_data:
+  clickhouse_logs:
+  redis_data:
+
+networks:
+  data-pipeline-net:
+    driver: bridge
